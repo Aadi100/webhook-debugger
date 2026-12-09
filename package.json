@@ -1,0 +1,27 @@
+{
+  "name": "webhook-debugger-mock-simulator",
+  "version": "1.0.0",
+  "description": "Capture, inspect, verify, validate and replay webhooks, and generate realistic mock payloads with DeepSeek.",
+  "author": "Radixyn",
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "server/index.js",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "check": "node --check server/index.js && node --check server/llm.js && node --check server/store.js && node --check server/ssrf.js && node --check server/signatures.js && node --check server/schemas.js && node --check server/templates.js && node --check server/mock.js && node --check server/curl.js && node --check server/owner.js && node --check server/ai-guard.js && node --check public/app.js"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "compression": "^1.8.2",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0",
+    "zod": "^3.24.2"
+  }
+}

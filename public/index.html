@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Free Webhook Tester and Mock Payload Simulator | Radixyn</title>
+    <meta name="description" content="Free webhook tester: get a URL, watch requests arrive live, verify Stripe, GitHub and HMAC signatures, validate JSON, replay requests and send mock events." />
+    <link rel="canonical" href="https://webhooks.radixyn.com/" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="author" content="Radixyn" />
+    <meta name="theme-color" content="#f5f4ef" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#151515" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Radixyn" />
+    <meta property="og:title" content="Free Webhook Tester and Mock Payload Simulator" />
+    <meta property="og:description" content="Capture webhooks on a unique URL, verify Stripe and GitHub signatures, validate bodies, replay requests and send mock payloads." />
+    <meta property="og:url" content="https://webhooks.radixyn.com/" />
+    <meta property="og:image" content="https://webhooks.radixyn.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Radixyn Webhook Debugger: capture webhooks, verify signatures, replay requests and send mock events." />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Free Webhook Tester and Mock Payload Simulator" />
+    <meta name="twitter:description" content="Capture webhooks on a unique URL, verify Stripe and GitHub signatures, validate bodies, replay requests and send mock payloads." />
+    <meta name="twitter:image" content="https://webhooks.radixyn.com/og-image.png" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/ibm-plex-sans-400.woff2" />
+    <script src="/theme-init.js"></script>
+    <link rel="stylesheet" href="/radixyn.css" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.js"></script>
+    <script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Organization","@id":"https://radixyn.com/#org","name":"Radixyn","url":"https://radixyn.com","logo":"https://webhooks.radixyn.com/apple-touch-icon.png"},
+{"@type":"WebApplication","@id":"https://webhooks.radixyn.com/#app","name":"Webhook Debugger","url":"https://webhooks.radixyn.com/","description":"Capture webhooks on a unique URL, inspect headers and bodies live, verify Stripe, GitHub and HMAC signatures, validate bodies against JSON Schemas, replay requests and send mock payloads.","applicationCategory":"DeveloperApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript and a modern browser.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Unique capture URL that accepts any method and sub-path","Live request feed with headers, query, raw body and pretty JSON","Stripe, GitHub/Meta and generic HMAC signature verification","JSON Schema validation with built-in schemas for Stripe, WhatsApp, GitHub, Shopify and Slack","Custom response status, headers, body and delay per endpoint","Replay to a public URL and export as JSON or cURL","Mock payloads for 11 provider events in 7 scenarios, signed and sent"],"image":"https://webhooks.radixyn.com/og-image.png","publisher":{"@id":"https://radixyn.com/#org"},"inLanguage":"en"},
+{"@type":"WebSite","@id":"https://webhooks.radixyn.com/#website","url":"https://webhooks.radixyn.com/","name":"Webhook Debugger","publisher":{"@id":"https://radixyn.com/#org"}}
+]}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="app-shell">
+    <header class="topbar rx-header">
+      <div class="brand rx-brand">
+        <span class="rx-brand-company">Radixyn</span>
+        <span class="rx-brand-sep" aria-hidden="true">/</span>
+        <span class="rx-brand-app">Webhook Debugger</span>
+      </div>
+      <div class="topbar-actions rx-header-actions">
+        <span id="ai-pill" class="pill" role="status">&hellip;</span>
+        <span id="local-pill" class="pill" hidden>Local replay ON</span>
+        <button id="theme-toggle" class="rx-btn rx-btn-ghost theme-btn" type="button" aria-label="Switch to dark theme" title="Toggle theme">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg>
+          <span id="theme-icon">Theme</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="layout" id="main">
+      <aside class="sidebar pane" aria-labelledby="ep-title">
+        <div class="pane-head">
+          <h2 id="ep-title">Endpoints</h2>
+        </div>
+        <div class="sidebar-body">
+        <form id="create-form" class="create-form">
+          <label for="ep-name" class="visually-hidden">New endpoint name</label>
+          <input id="ep-name" class="rx-input" type="text" maxlength="60" placeholder="Name (optional)" autocomplete="off" />
+          <button class="btn btn-primary rx-btn rx-btn-primary" type="submit">Create</button>
+        </form>
+        <ul id="ep-list" class="ep-list" aria-label="Your endpoints"></ul>
+        <p id="ep-empty" class="muted small">No endpoints yet. Create one to get a <code>/hook/&lt;id&gt;</code> URL to send webhooks to.</p>
+        <p class="muted small" id="limits-note"></p>
+        <details id="access" class="access">
+          <summary>Access key</summary>
+          <p class="muted small">Your endpoints are linked to this browser by an anonymous cookie. To open them in another browser, copy this key and paste it there. Anyone with the key can read your endpoints and their captured requests, so keep it private.</p>
+          <button class="btn btn-sm rx-btn" id="key-show" type="button">Show my key</button>
+          <div id="key-box" class="key-box" hidden>
+            <code id="key-value" class="key-value"></code>
+            <button class="btn btn-sm rx-btn" id="key-copy" type="button">Copy key</button>
+          </div>
+          <form id="key-form" class="key-form" autocomplete="off">
+            <label for="key-input">Paste a key from another browser</label>
+            <input id="key-input" type="password" maxlength="64" spellcheck="false" autocomplete="off" placeholder="43-character key" />
+            <button class="btn btn-sm rx-btn" type="submit">Use this key</button>
+          </form>
+          <p id="key-msg" class="small" role="status"></p>
+        </details>
+        </div>
+      </aside>
+
+      <main class="content">
+        <section id="welcome" class="welcome">
+          <h2>Start debugging webhooks</h2>
+          <ol>
+            <li>Create an endpoint. You get an unguessable URL like <code>/hook/&lt;id&gt;</code>.</li>
+            <li>Point a provider (or <code>curl</code>) at it. Requests stream in live with headers, body and query.</li>
+            <li>Add your signing secret to verify Stripe, GitHub or generic HMAC signatures.</li>
+            <li>Validate bodies against JSON Schemas, replay them to a public staging URL, or export them as cURL to run against your local server.</li>
+            <li>In the Mock simulator tab, generate a Stripe, GitHub, WhatsApp, Shopify or Slack payload, including edge cases like duplicate delivery or unicode text, then sign it and send it.</li>
+          </ol>
+          <p class="welcome-note small">Your endpoints are private to this browser. An anonymous cookie links them to you, with no account. Anyone who has an endpoint's URL can send requests to it. Captured requests are kept in server memory for up to <span class="ttl-hours">24</span> hours after the last activity. Use test data, not real secrets or customer data. To open your endpoints in another browser, use Access key in the Endpoints pane.</p>
+        </section>
+
+        <section id="workspace" class="workspace" hidden aria-labelledby="ws-title">
+          <div class="ws-head">
+            <div class="ws-title-wrap">
+              <h2 id="ws-title"></h2>
+              <div class="hook-url">
+                <code id="hook-url"></code>
+                <button class="btn btn-sm rx-btn" id="copy-url" type="button">Copy URL</button>
+              </div>
+              <p class="muted small" id="ws-meta"></p>
+            </div>
+            <div class="actions">
+              <span id="live-pill" class="pill" role="status">Connecting&hellip;</span>
+              <button class="btn btn-sm rx-btn" id="export-json" type="button">Export JSON</button>
+              <button class="btn btn-sm rx-btn" id="clear-btn" type="button">Clear</button>
+              <button class="btn btn-sm rx-btn rx-btn-danger btn-danger" id="delete-btn" type="button">Delete</button>
+            </div>
+          </div>
+
+          <div class="tabs rx-tabs" role="tablist" aria-label="Endpoint workspace">
+            <button class="tab rx-tab" role="tab" id="tab-requests" aria-controls="panel-requests" aria-selected="true">Requests <span id="req-count" class="count">0</span></button>
+            <button class="tab rx-tab" role="tab" id="tab-settings" aria-controls="panel-settings" aria-selected="false" tabindex="-1">Response &amp; signature</button>
+            <button class="tab rx-tab" role="tab" id="tab-mock" aria-controls="panel-mock" aria-selected="false" tabindex="-1">Mock simulator</button>
+          </div>
+
+          <!-- Requests -->
+          <div class="panel" role="tabpanel" id="panel-requests" aria-labelledby="tab-requests" tabindex="0">
+            <div class="split">
+              <div class="feed-wrap">
+                <ul id="feed" class="feed" aria-label="Captured requests" aria-live="polite"></ul>
+                <div id="feed-empty" class="feed-empty muted small">
+                  <p>Waiting for requests&hellip;</p>
+                  <p>Try:</p>
+                  <pre id="try-curl" class="raw small-pre"></pre>
+                </div>
+              </div>
+              <div class="inspector" id="inspector" aria-label="Request inspector">
+                <p id="insp-empty" class="muted">Select a request to inspect it.</p>
+                <div id="insp" hidden>
+                  <button class="btn btn-sm rx-btn rx-btn-ghost insp-back" id="insp-back" type="button"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 3 5 8l5 5"/></svg>All requests</button>
+                  <div class="insp-head">
+                    <span id="insp-method" class="method"></span>
+                    <code id="insp-path" class="insp-path"></code>
+                  </div>
+                  <p id="insp-meta" class="muted small"></p>
+                  <div class="subtabs rx-tabs" role="tablist" aria-label="Inspector views">
+                    <button class="subtab rx-tab" role="tab" data-sub="body" aria-selected="true">Body</button>
+                    <button class="subtab rx-tab" role="tab" data-sub="headers" aria-selected="false" tabindex="-1">Headers</button>
+                    <button class="subtab rx-tab" role="tab" data-sub="query" aria-selected="false" tabindex="-1">Query</button>
+                    <button class="subtab rx-tab" role="tab" data-sub="raw" aria-selected="false" tabindex="-1">Raw</button>
+                    <button class="subtab rx-tab" role="tab" data-sub="verify" aria-selected="false" tabindex="-1">Signature</button>
+                    <button class="subtab rx-tab" role="tab" data-sub="schema" aria-selected="false" tabindex="-1">Schema</button>
+                    <button class="subtab rx-tab" role="tab" data-sub="replay" aria-selected="false" tabindex="-1">Replay</button>
+                    <button class="subtab rx-tab" role="tab" data-sub="export" aria-selected="false" tabindex="-1">cURL</button>
+                  </div>
+
+                  <div class="subpanel" data-panel="body" role="tabpanel">
+                    <div class="toolbar"><button class="btn btn-sm rx-btn" data-copy-body type="button">Copy body</button></div>
+                    <pre id="body-pretty" class="code"></pre>
+                  </div>
+                  <div class="subpanel" data-panel="headers" role="tabpanel" hidden>
+                    <div class="toolbar">
+                      <label class="switch"><input type="checkbox" id="reveal" /> <span>Reveal sensitive headers</span></label>
+                    </div>
+                    <div class="table-wrap">
+                      <table class="kv rx-table"><caption class="visually-hidden">Request headers</caption><thead><tr><th scope="col">Header</th><th scope="col">Value</th></tr></thead><tbody id="headers-body"></tbody></table>
+                    </div>
+                  </div>
+                  <div class="subpanel" data-panel="query" role="tabpanel" hidden>
+                    <div class="table-wrap">
+                      <table class="kv rx-table"><caption class="visually-hidden">Query parameters</caption><thead><tr><th scope="col">Parameter</th><th scope="col">Value</th></tr></thead><tbody id="query-body"></tbody></table>
+                    </div>
+                  </div>
+                  <div class="subpanel" data-panel="raw" role="tabpanel" hidden>
+                    <pre id="raw-view" class="code"></pre>
+                  </div>
+                  <div class="subpanel" data-panel="verify" role="tabpanel" hidden>
+                    <div id="verify-result" class="result-box"></div>
+                    <p class="muted small">Configure the scheme and secret under <em>Response &amp; signature</em>. The signature is recomputed over the raw captured bytes with the current secret.</p>
+                    <button class="btn btn-sm rx-btn" id="reverify" type="button">Re-check</button>
+                  </div>
+                  <div class="subpanel" data-panel="schema" role="tabpanel" hidden>
+                    <div class="form-row">
+                      <label for="schema-select">Schema</label>
+                      <select id="schema-select"><option value="custom">Custom (paste below)</option></select>
+                      <button class="btn btn-sm rx-btn" id="schema-load" type="button">Load into editor</button>
+                    </div>
+                    <label for="schema-text" class="visually-hidden">Custom JSON schema</label>
+                    <textarea id="schema-text" rows="8" spellcheck="false" placeholder='{"type":"object","required":["id"]}'></textarea>
+                    <button class="btn btn-primary btn-sm rx-btn rx-btn-primary" id="schema-run" type="button">Validate body</button>
+                    <div id="schema-result" class="result-box" aria-live="polite"></div>
+                  </div>
+                  <div class="subpanel" data-panel="replay" role="tabpanel" hidden>
+                    <div class="form-row">
+                      <label for="replay-url">Target URL</label>
+                      <input id="replay-url" type="url" placeholder="https://staging.example.com/webhooks/stripe" maxlength="2048" />
+                      <button class="btn btn-primary btn-sm rx-btn rx-btn-primary" id="replay-btn" type="button">Replay</button>
+                    </div>
+                    <p class="muted small" id="replay-note">The original method, headers (minus hop-by-hop headers) and raw body are sent. Redirects are not followed. Private, loopback and metadata addresses are blocked.</p>
+                    <div id="replay-result" aria-live="polite"></div>
+                  </div>
+                  <div class="subpanel" data-panel="export" role="tabpanel" hidden>
+                    <div class="form-row">
+                      <label for="curl-target">URL in command</label>
+                      <input id="curl-target" type="url" placeholder="(defaults to this hook URL)" maxlength="2048" />
+                      <button class="btn btn-sm rx-btn" id="curl-refresh" type="button">Update</button>
+                      <button class="btn btn-sm rx-btn" id="curl-copy" type="button">Copy</button>
+                      <button class="btn btn-sm rx-btn" id="req-json" type="button">Download request JSON</button>
+                    </div>
+                    <p class="muted small">Sensitive headers are redacted unless &ldquo;Reveal&rdquo; is on in the Headers view.</p>
+                    <pre id="curl-out" class="code"></pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Settings -->
+          <div class="panel" role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" tabindex="0" hidden>
+            <div class="grid-2">
+              <form id="response-form" class="subcard" novalidate>
+                <h3>Custom response</h3>
+                <div class="form-grid">
+                  <label for="resp-status">Status</label>
+                  <input id="resp-status" type="number" min="200" max="599" value="200" required />
+                  <label for="resp-delay">Delay (ms)</label>
+                  <input id="resp-delay" type="number" min="0" max="10000" step="100" value="0" />
+                </div>
+                <label for="resp-headers">Headers (one <code>Name: value</code> per line; allowed: Content-Type, Cache-Control, Retry-After, ETag, X-*)</label>
+                <textarea id="resp-headers" rows="3" spellcheck="false"></textarea>
+                <label for="resp-body">Body</label>
+                <textarea id="resp-body" rows="6" spellcheck="false"></textarea>
+                <div class="actions"><button class="btn btn-primary rx-btn rx-btn-primary" type="submit">Save response</button><span id="resp-msg" class="small" role="status"></span></div>
+              </form>
+
+              <form id="verify-form" class="subcard" novalidate autocomplete="off">
+                <h3>Signature verification</h3>
+                <div class="form-grid">
+                  <label for="v-type">Scheme</label>
+                  <select id="v-type">
+                    <option value="none">None</option>
+                    <option value="stripe">Stripe (Stripe-Signature)</option>
+                    <option value="github">GitHub / Meta (X-Hub-Signature-256)</option>
+                    <option value="generic">Generic HMAC</option>
+                  </select>
+                  <label for="v-secret">Secret</label>
+                  <input id="v-secret" type="password" maxlength="512" placeholder="whsec_... / webhook secret" autocomplete="new-password" />
+                  <span></span><span id="v-secret-state" class="muted small"></span>
+                </div>
+                <div id="v-stripe" class="form-grid" hidden>
+                  <label for="v-tolerance">Tolerance (s)</label>
+                  <input id="v-tolerance" type="number" min="0" max="86400" value="300" />
+                </div>
+                <div id="v-generic" hidden>
+                  <div class="form-grid">
+                    <label for="v-preset">Preset</label>
+                    <select id="v-preset">
+                      <option value="">Custom</option>
+                      <option value="shopify">Shopify (X-Shopify-Hmac-Sha256, base64)</option>
+                      <option value="sha256hex">X-Signature: sha256=&lt;hex&gt;</option>
+                    </select>
+                    <label for="v-header">Header</label>
+                    <input id="v-header" type="text" maxlength="64" value="x-signature" />
+                    <label for="v-algo">Algorithm</label>
+                    <select id="v-algo"><option>sha256</option><option>sha1</option><option>sha512</option></select>
+                    <label for="v-enc">Encoding</label>
+                    <select id="v-enc"><option>hex</option><option>base64</option></select>
+                    <label for="v-prefix">Prefix</label>
+                    <input id="v-prefix" type="text" maxlength="32" placeholder="e.g. sha256=" />
+                  </div>
+                </div>
+                <p class="muted small">Secrets are kept in server memory only, are never sent back to the browser, and disappear on restart.</p>
+                <div class="actions">
+                  <button class="btn btn-primary rx-btn rx-btn-primary" type="submit">Save</button>
+                  <button class="btn rx-btn" type="button" id="v-clear">Clear secret</button>
+                  <span id="verify-msg" class="small" role="status"></span>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Mock simulator -->
+          <div class="panel" role="tabpanel" id="panel-mock" aria-labelledby="tab-mock" tabindex="0" hidden>
+            <div class="grid-2 mock-grid">
+              <div class="subcard">
+                <h3>1. Generate a payload</h3>
+                <div class="form-grid">
+                  <label for="m-template">Provider / event</label>
+                  <select id="m-template"></select>
+                  <label for="m-scenario">Scenario</label>
+                  <select id="m-scenario"></select>
+                  <label for="m-mode">Generator</label>
+                  <select id="m-mode">
+                    <option value="ai">AI</option>
+                    <option value="template">Static template</option>
+                  </select>
+                </div>
+                <label for="m-notes">Notes for the AI (optional)</label>
+                <input id="m-notes" type="text" maxlength="500" placeholder="e.g. customer from Japan, amount in JPY" />
+                <p id="m-scenario-desc" class="muted small"></p>
+                <div class="actions">
+                  <button class="btn btn-primary rx-btn rx-btn-primary" id="m-generate" type="button">Generate</button>
+                  <button class="btn rx-btn" id="m-validate" type="button">Validate against built-in schema</button>
+                </div>
+                <div id="ts-box" class="ts-box" hidden></div>
+                <p id="m-msg" class="small" role="status"></p>
+                <label for="m-payload">Payload (editable JSON)</label>
+                <textarea id="m-payload" rows="18" spellcheck="false"></textarea>
+                <div id="m-validate-result" class="result-box" aria-live="polite"></div>
+              </div>
+              <div class="subcard">
+                <h3>2. Send it</h3>
+                <fieldset class="radios">
+                  <legend>Target</legend>
+                  <label><input type="radio" name="m-target" value="endpoint" checked /> Endpoint</label>
+                  <select id="m-target-ep" aria-label="Target endpoint"></select>
+                  <label><input type="radio" name="m-target" value="url" /> External URL</label>
+                  <input id="m-target-url" type="url" maxlength="2048" placeholder="https://your-app.example.com/webhooks" aria-label="Target URL" />
+                </fieldset>
+                <div class="form-grid">
+                  <label for="m-sign">Sign with</label>
+                  <select id="m-sign"><option value="">Don't sign</option></select>
+                  <label for="m-repeat">Repeat</label>
+                  <input id="m-repeat" type="number" min="1" max="5" value="1" />
+                </div>
+                <label class="switch"><input type="checkbox" id="m-provider-headers" checked /> <span>Add provider headers (event type, delivery id, user agent)</span></label>
+                <p class="muted small">Signing uses the scheme and secret configured on the selected endpoint. External URLs follow the same SSRF rules as replay.</p>
+                <div class="actions"><button class="btn btn-primary rx-btn rx-btn-primary" id="m-send" type="button">Send</button></div>
+                <div id="m-send-result" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    </div>
+    <section class="seo-about" aria-labelledby="about-title">
+      <h1 id="about-title">Webhook tester with signature checks, replay and mock payloads</h1>
+      <p>This webhook tester gives you a unique URL to point Stripe, GitHub, Shopify, Slack, WhatsApp or your own service at. Every request that reaches it appears in the feed above as it arrives, with its method, path, headers, query and raw body. From there you can check the signature, validate the body against a JSON Schema, replay it, or copy it as a cURL command. The Mock simulator tab works the other way round: it builds a realistic provider payload, signs it and sends it.</p>
+
+      <h2>How to test a webhook</h2>
+      <ol>
+        <li>Press <strong>Create</strong> in the Endpoints pane. You get a URL like <code>https://webhooks.radixyn.com/hook/&lt;id&gt;</code> with a random 22-character id.</li>
+        <li>Paste that URL into your provider's webhook settings, or send a test request with <code>curl</code>.</li>
+        <li>Watch the request appear in the feed and select it to see the body, headers, query and raw request.</li>
+        <li>Under <strong>Response &amp; signature</strong>, add your signing secret to check the signature, or set the status, body and delay your endpoint should return.</li>
+        <li>Use the Schema, Replay and cURL tabs in the inspector to validate the body, resend it, or export it.</li>
+      </ol>
+
+      <h2>What it does</h2>
+      <ul>
+        <li><strong>Capture.</strong> Any HTTP method and any sub-path under your URL is accepted, for example <code>/hook/&lt;id&gt;/stripe/events?x=1</code>. Headers are kept in their original order and case, and the raw body is stored byte for byte.</li>
+        <li><strong>Signature verification.</strong> Stripe (<code>Stripe-Signature</code> with a timestamp tolerance), GitHub and Meta (<code>X-Hub-Signature-256</code>), and generic HMAC with your choice of header, SHA-256, SHA-1 or SHA-512, hex or base64, and a prefix. A Shopify preset is included. The signature is computed over the raw captured bytes.</li>
+        <li><strong>JSON Schema validation.</strong> Built-in schemas cover Stripe, WhatsApp Cloud API, GitHub, Shopify and Slack events, or paste your own. Draft-07, 2019-09 and 2020-12 are supported, and every error is listed with its path.</li>
+        <li><strong>Custom responses.</strong> Set the status code (200 to 599), allowed headers, a body up to 64 KB and a delay up to 10 seconds, to test how a provider handles failures and retries.</li>
+        <li><strong>Replay and export.</strong> Resend a captured request to another URL with its original method, headers and body, or export it as JSON or a cURL command. Authorization, cookie and API key headers are redacted unless you choose to reveal them.</li>
+        <li><strong>Mock simulator.</strong> Generate payloads for 11 events from Stripe, WhatsApp, GitHub, Shopify and Slack in 7 scenarios: happy path, missing optional fields, unicode text, huge amounts, zero or negative amounts, duplicate delivery and out-of-order delivery. Send them 1 to 5 times, signed with an endpoint's secret.</li>
+      </ul>
+
+      <h2>Privacy</h2>
+      <p>There is no account. The first time you use the tool, your browser gets an anonymous cookie holding a random key. Endpoints you create are linked to that key, and only a browser that holds it can list them, read their captured requests, change their settings or delete them. The server keeps a hash of the key, not the key itself, and nothing about who you are.</p>
+      <p>Anyone who knows an endpoint's URL can send requests to it, since that is how Stripe, GitHub and other providers reach it. Endpoints, captured requests and signing secrets live in server memory only and are never written to disk. Secrets are never sent back to the browser. An endpoint and its requests are deleted after <span class="ttl-hours">24</span> hours without activity, when you press Delete, or when the server restarts. Use test data: do not send production secrets or real customer data to it.</p>
+      <p>When you choose the AI generator in the Mock simulator, the event template, scenario and your notes are sent to an AI service. Captured requests are never sent to it.</p>
+
+      <h2>Limits</h2>
+      <ul>
+        <li>Each browser can have up to 10 endpoints at a time.</li>
+        <li>Each endpoint keeps its latest 100 requests. Older ones are dropped.</li>
+        <li>Bodies are stored up to 256 KB and flagged as truncated beyond that. Requests over 1 MB get a 413 response.</li>
+        <li>Replay and send only reach public addresses. Localhost, private networks and cloud metadata addresses are blocked, and redirects are not followed. To hit a local server, copy the request as cURL and run it on your machine.</li>
+        <li>Replays time out after 10 seconds and read at most 512 KB of the response.</li>
+        <li>AI-generated payloads are realistic but invented. Check them against the provider's documentation before you rely on a field.</li>
+      </ul>
+
+      <h2>Questions</h2>
+      <h3>Is this webhook tester free?</h3>
+      <p>Yes. Creating endpoints, capturing requests, verifying signatures and sending mock events cost nothing and need no sign-up.</p>
+      <h3>Who can see my captured requests?</h3>
+      <p>Only a browser that holds your access key: the one you created the endpoints in, plus any browser where you pasted the key. Other visitors don't see your endpoints in their list, and opening one of yours by its id returns "not found". Anyone with the hook URL can still send requests to it, so don't share the URL more widely than you need to.</p>
+      <h3>How do I open my endpoints in another browser?</h3>
+      <p>Open Access key in the Endpoints pane, press Show my key, and paste the key into the same box in the other browser. Treat the key like a password. If you clear your cookies without saving it, there is no way to get the endpoints back, and they expire after <span class="ttl-hours">24</span> hours without activity anyway.</p>
+      <h3>How do I verify a Stripe webhook signature?</h3>
+      <p>Open Response &amp; signature, pick Stripe, paste your <code>whsec_</code> secret and save. Each captured request then shows whether the <code>v1</code> signature matches and whether the timestamp is inside the tolerance, which defaults to 300 seconds.</p>
+      <h3>Can I make the endpoint return an error to test retries?</h3>
+      <p>Yes. Set the status to 500 or 503, add a <code>Retry-After</code> header if you want one, and add a delay of up to 10 seconds to simulate a timeout on the provider's side.</p>
+      <h3>Can I forward webhooks to localhost?</h3>
+      <p>Not from this site. Replay is limited to public URLs. Export the request as a cURL command and run it against your local server instead.</p>
+      <h3>Can I test webhook idempotency?</h3>
+      <p>Yes. The duplicate delivery scenario in the Mock simulator sends the same event id twice, so you can check that your handler processes it only once.</p>
+
+      <h2>More free tools from Radixyn</h2>
+      <ul class="seo-tools">
+        <li><a href="https://subtitles.radixyn.com/">Subtitle Generator</a>: turn audio and video into SRT or VTT subtitles, with Whisper running in your browser.</li>
+        <li><a href="https://background.radixyn.com/">Background Remover</a>: remove backgrounds from many images at once and download transparent PNGs.</li>
+        <li><a href="https://record.radixyn.com/">Screen Recorder</a>: record your screen and webcam, add zooms in the editor, export MP4 or WebM.</li>
+        <li><a href="https://extract.radixyn.com/">Document Extractor</a>: pull fields and line items from invoices, receipts and bank statements into Excel, CSV or JSON.</li>
+        <li><a href="https://sql.radixyn.com/">Schema to SQL</a>: paste a database schema, see an ER diagram, and turn plain-English questions into SQL.</li>
+        <li><a href="https://repodocs.radixyn.com/">Repo Doc Generator</a>: get a README, API docs and an architecture diagram from a public GitHub repo.</li>
+        <li><a href="https://pdf.radixyn.com/">PDF Tools</a>: merge, split, redact, sign and fill PDFs without uploading them.</li>
+        <li><a href="https://invoice.radixyn.com/">Invoice Generator</a>: make invoices, quotes and receipts and download them as PDF.</li>
+        <li><a href="https://policies.radixyn.com/">Policy Generator</a>: draft a privacy policy, terms of service, refund and cookie policy from a questionnaire.</li>
+      </ul>
+    </section>
+    <footer class="owner-footer rx-footer">
+      <p class="owner-line"><a href="privacy.html">Privacy policy</a> &middot; <a href="terms.html">Terms of use</a> &middot; &copy; 2026 Radixyn. All rights reserved.</p>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+html, body { margin: 0; }
+body { min-height: 100vh; display: flex; flex-direction: column; }
+.rx-brand a.rx-brand-company { color: var(--rx-ink); }
+.nf { flex: 1; box-sizing: border-box; width: 100%; max-width: calc(64ch + 48px); margin: 0 auto; padding: 56px 24px 48px; color: var(--rx-ink-2); font-size: 15px; line-height: 1.65; }
+.nf-code { margin: 0 0 8px; font: 500 13px var(--rx-mono); color: var(--rx-muted); }
+.nf h1 { margin: 0 0 12px; font-size: 26px; line-height: 1.25; font-weight: 600; color: var(--rx-ink); }
+.nf h2 { margin: 40px 0 10px; font-size: 16px; font-weight: 600; color: var(--rx-ink); }
+.nf ul { padding-left: 22px; margin: 0; }
+.nf li { margin: 0 0 6px; }
+.nf .rx-btn { text-decoration: none; height: 36px; padding: 0 14px; }
+.rx-footer p { margin: 0; }

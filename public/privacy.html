@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy policy | Radixyn</title>
+  <meta name="description" content="How Radixyn free tools handle your data: what runs in your browser, what is sent to an AI service, and what we keep.">
+  <meta name="robots" content="noindex, follow">
+  <link rel="canonical" href="https://webhooks.radixyn.com/privacy.html">
+  <meta name="theme-color" content="#f5f4ef">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="legal.css">
+</head>
+<body>
+  <header class="top"><b>Radixyn</b><span>/</span><a href="https://webhooks.radixyn.com/">Webhook Debugger</a></header>
+  <main>
+    <h1>Privacy policy</h1>
+    <p class="meta">Effective December 7, 2026. Applies to all Radixyn free tools on radixyn.com subdomains.</p>
+
+    <p>Radixyn ("we", "us") runs ten free web tools. This policy explains what data each tool handles, where it goes and how long we keep it. We have no user accounts, no advertising and no analytics or tracking scripts.</p>
+    <p>Questions or requests: <a href="mailto:privacy@radixyn.com">privacy@radixyn.com</a>.</p>
+
+    <h2>Tools that run only in your browser</h2>
+    <p>These tools process your files on your own device. The files are not sent to our servers or to anyone else.</p>
+    <table>
+      <thead><tr><th>Tool</th><th>What stays on your device</th><th>What your browser downloads</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://subtitles.radixyn.com/">Subtitle Generator</a></td><td>Audio and video files, transcripts, settings</td><td>The Whisper speech model from Hugging Face, cached in your browser</td></tr>
+        <tr><td><a href="https://background.radixyn.com/">Background Remover</a></td><td>Images and results, settings</td><td>The background removal model from Hugging Face, cached in your browser</td></tr>
+        <tr><td><a href="https://record.radixyn.com/">Screen Recorder</a></td><td>Screen, camera and microphone recordings (kept in memory until you close the tab)</td><td>Nothing beyond the page itself</td></tr>
+        <tr><td><a href="https://pdf.radixyn.com/">PDF Tools</a></td><td>PDF files, signatures and results</td><td>PDF libraries from jsDelivr</td></tr>
+        <tr><td><a href="https://invoice.radixyn.com/">Invoice Generator</a></td><td>Invoices, drafts, business and client profiles (saved in your browser's local storage)</td><td>A PDF library from jsDelivr</td></tr>
+        <tr><td><a href="https://policies.radixyn.com/">Policy Generator</a></td><td>Your questionnaire answers (saved in local storage) and the generated documents</td><td>A sanitizing library from jsDelivr</td></tr>
+      </tbody>
+    </table>
+    <p>Invoice share links put the invoice data in the part of the link after <code>#</code>. Browsers do not send that part to our server, but anyone who has the link can read the invoice. The data in the link is not encrypted.</p>
+    <p>Screen recording and camera access only start after you allow them in your browser's permission prompt.</p>
+
+    <h2>Tools that use an AI service</h2>
+    <p>Four tools send some of your input to our server, which forwards it to an AI model provider to produce the result. The provider is <strong>DeepSeek</strong> (Hangzhou DeepSeek Artificial Intelligence Co., Ltd.). DeepSeek processes and stores data on servers in the People's Republic of China, under its own <a href="https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html" rel="noopener noreferrer">privacy policy</a>.</p>
+    <table>
+      <thead><tr><th>Tool</th><th>What is sent to the AI service</th><th>What is not sent</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://extract.radixyn.com/">Document Extractor</a></td><td>The text read from your document (up to 20,000 characters per file), the document type and any custom field names</td><td>The original file. Text recognition (OCR) runs in your browser.</td></tr>
+        <tr><td><a href="https://sql.radixyn.com/">Schema to SQL</a></td><td>Table names, column names, types and relationships parsed from your schema, plus your question or the query you paste</td><td>The raw schema text and any database data or credentials. The tool never connects to a database.</td></tr>
+        <tr><td><a href="https://repodocs.radixyn.com/">Repo Doc Generator</a></td><td>The contents of up to 24 files from the public GitHub repository you name, plus its file list</td><td>Anything from private repositories (they are rejected)</td></tr>
+        <tr><td><a href="https://webhooks.radixyn.com/">Webhook Debugger</a></td><td>Only when you choose AI mock generation: the provider, event, scenario and any notes you type</td><td>Your captured webhook requests</td></tr>
+      </tbody>
+    </table>
+    <div class="note"><p><strong>Do not send personal, confidential or regulated data to the AI tools.</strong> That includes customer records, health or financial details, passwords, API keys and private source code. We cannot control how the AI provider handles what it receives.</p></div>
+    <p>We do not use your input to train AI models. Our server does not save AI requests or results to disk. The Repo Doc Generator keeps generated docs in server memory, keyed by repository and commit, so a repeat request for the same commit is faster. That copy is lost when the server restarts.</p>
+    <p>To call GitHub, the Repo Doc Generator's server requests the repository's metadata and files from the GitHub API. GitHub sees that request as coming from our server, not from you.</p>
+
+    <h2>Webhook Debugger</h2>
+    <ul>
+      <li>When you create an endpoint, anyone who has its URL can send requests to it. We store each captured request (method, path, query, headers, body up to 256 KB, the sender's IP address and the time) in server memory. Endpoints and their requests are deleted after 24 hours without activity, when you delete them, or when the server restarts. Nothing is written to disk.</li>
+      <li>Your endpoints are tied to your browser by an anonymous cookie (<code>whd_owner</code>). It holds a random key, contains no personal data and lasts 30 days. Other visitors cannot list or read your endpoints.</li>
+      <li>Signing secrets you enter are kept in memory with the endpoint and are never shown to other visitors.</li>
+      <li>Replay and send deliver requests to the URL you enter. That third party receives whatever the request contains.</li>
+    </ul>
+
+    <h2>Bot protection</h2>
+    <p>The four AI tools use Cloudflare Turnstile to block automated abuse. Turnstile checks signals from your browser and your IP address, under <a href="https://www.cloudflare.com/turnstile-privacy-policy/" rel="noopener noreferrer">Cloudflare's Turnstile privacy addendum</a>. Turnstile does not show ads or follow you across sites.</p>
+    <p>To limit abuse, our servers also count AI requests per IP address per day. The counts are kept in memory and reset at midnight UTC.</p>
+
+    <h2>Data every visit creates</h2>
+    <ul>
+      <li><strong>Server logs.</strong> Our hosting provider and our servers record standard request data: IP address, time, page requested, browser user agent and response status. We use it to keep the service running and to stop abuse, and keep it for up to 30 days.</li>
+      <li><strong>Content delivery.</strong> Some tools load code libraries from jsDelivr and AI models from Hugging Face. Your browser contacts those services directly, so they see your IP address.</li>
+      <li><strong>Local storage.</strong> Tools save settings such as your theme, and in some tools your drafts, in your browser's local storage. This stays on your device. Clear it through your browser's site data settings.</li>
+    </ul>
+    <p>We do not sell personal data, share it for advertising, or combine it with data from other sources.</p>
+
+    <h2>Legal bases (visitors in the EU, EEA and UK)</h2>
+    <p>We process the limited data above to provide the tool you asked for (performance of a contract), and to secure the service and prevent abuse (legitimate interests). Data sent to the AI provider is transferred to China. The UK and EU have not found China's protection adequate. Only use the AI tools with data you are comfortable sending there.</p>
+
+    <h2>Your rights</h2>
+    <p>Depending on where you live, you may have the right to access, correct or delete personal data we hold about you, object to or restrict its use, and complain to your local data protection authority. Because we do not have accounts and keep very little, we may need details such as an endpoint URL or a time and IP address to find your data. Email <a href="mailto:privacy@radixyn.com">privacy@radixyn.com</a> and we will reply within 30 days.</p>
+
+    <h2>Children</h2>
+    <p>The tools are not directed at children under 16, and we do not knowingly collect their data.</p>
+
+    <h2>Security</h2>
+    <p>All traffic uses HTTPS. API keys for the AI provider stay on our servers. Each tool limits request sizes and rates. No system is perfectly secure, so do not rely on these free tools for sensitive data.</p>
+
+    <h2>Changes</h2>
+    <p>If we change this policy, we will update the date at the top of this page. Significant changes will be noted on the tools' pages.</p>
+
+    <h2>Contact</h2>
+    <p>Radixyn, Pakistan. Email <a href="mailto:privacy@radixyn.com">privacy@radixyn.com</a>.</p>
+    <p>See also our <a href="terms.html">terms of use</a>.</p>
+  </main>
+  <footer><a href="privacy.html">Privacy policy</a> &middot; <a href="terms.html">Terms of use</a> &middot; &copy; 2026 Radixyn. All rights reserved.</footer>
+</body>
+</html>
